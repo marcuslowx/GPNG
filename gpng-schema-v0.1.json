@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/gpng/gpng-schema-v0.1.json",
+  "title": "gpng chart-data payload v0.1",
+  "description": "Schema for the JSON payload stored in the 'gpng-data' zTXt chunk of a gpng PNG file.",
+  "type": "object",
+  "required": [
+    "spec_version",
+    "columns",
+    "data",
+    "encoding",
+    "accessible_summary",
+    "accessible_table_html"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "const": "0.1",
+      "description": "Version of this spec the payload conforms to."
+    },
+    "generator": {
+      "type": "string",
+      "description": "Free-text identifier of the tool/library version that wrote this file."
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp the file was written, ISO 8601."
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": ["number", "string", "boolean", "datetime"]
+          },
+          "unit": {
+            "type": ["string", "null"],
+            "description": "Unit of measurement, e.g. 'count', 'kg'. Null/omitted if not applicable or unknown."
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "Columnar data: one array per column, keyed by column name. Every array must be the same length, and every key must correspond to an entry in 'columns'.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": ["number", "string", "boolean", "null"]
+        }
+      }
+    },
+    "encoding": {
+      "type": "object",
+      "description": "Maps a chart role/aesthetic name to a key in 'data'.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "labels": {
+      "type": "object",
+      "description": "Maps a key in 'data'/'encoding' to a human-readable display label (e.g. an axis title). Optional per-key; omit keys with no resolved label.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "accessible_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A single deterministic, plain-language sentence (or short paragraph) describing the chart's data, suitable for reuse as alt text."
+    },
+    "accessible_table_html": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A complete, self-contained, semantically-tagged HTML <table> (with <th scope=\"col\"> headers) representing 'data', built using 'labels' where available. Must be usable verbatim by a consumer with no knowledge of this schema."
+    },
+    "source_data": {
+      "type": ["object", "null"],
+      "description": "Optional raw/pre-transformation data, in the same columnar shape as 'data'. Present only if explicitly requested at save time; omitted or null otherwise.",
+      "additionalProperties": {
+        "type": "array"
+      }
+    }
+  }
+}
